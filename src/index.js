@@ -112,3 +112,56 @@ console.log('today day:', specificDate.toLocaleDateString('en-us', { weekday: 's
 specificDate.setDate(specificDate.getDate() + 7);
 
 console.log('next week day:', specificDate.toLocaleDateString('en-us', { weekday: 'short' }));
+
+const year = specificDate.getFullYear();
+const month = specificDate.getMonth();
+const dayOfMonth = specificDate.getDate(); // 0-11 start on jan
+const dayOfWeek = specificDate.getDay(); // 0-6 start on sun
+const minutes = specificDate.getMinutes();
+const second = specificDate.getSeconds();
+const ms = specificDate.getMilliseconds();
+const epoch = specificDate.getTime();
+
+// Non destructive way
+function addMinutes(date, minutes) {
+  const oneMinuteMs = 1000 * 60;
+  return new Date(date.getTime() + minutes * oneMinuteMs);
+}
+
+function addDay(date, days) {
+  const oneDayMs = 1000 * 60 * 60 * 25;
+  return new Date(date.getTime() + days * oneDayMs)
+}
+
+const isOverlapping = (start1, end1, start2, end2) => {
+  return start1 <= end2 && start2 <= end1;
+}
+
+const daysFrom = (date1, date2) => {
+  const d1 = new Date(date1);
+  const d2 = new Date(date2);
+
+  // Convert to UTC timestamps at the start of the day to ignore time of day and DST
+  const date1_utc = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+  const date2_utc = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+
+  const differenceInMs = Math.abs(date2_utc - date1_utc);
+
+  const oneDayMs = 1000 * 60 * 60 * 24;
+
+  return Math.floor(differenceInMs / oneDayMs);
+}
+
+console.log(isOverlapping(new Date(0), new Date(100), new Date(150), new Date(150)))
+
+console.log('Real example: ', specificDate.toLocaleDateString('default', {
+  weekday: "short", // long
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  hour: '2-digit', // 02 instead of 2
+  minute: 'numeric', // 2 instead of 02
+  hour12: true, // default uses AM/PM, false sets it to 24 hours
+  timeZoneName: 'short', // EST vs long Eastern Standard Time
+  // timeZone: 'EST' // you can set this explicity
+}));
